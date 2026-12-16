@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>食生活セルフチェック＆カロリー計算</title>
+<meta name="claude:search" content="基礎代謝と1日の消費カロリーを自動計算し、5つの質問で食生活を振り返る日本語のツールです。入力すると点数と色がすぐに表示されます。カロリー計算機、食生活チェックシート。">
+<style>
+:root{box-sizing:border-box;--bg:#f4f7f2;--card:#fff;--fg:#1f2a22;--line:#cfd9cc;--acc:#2e7d4f;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#141a16;--card:#1e2721;--fg:#e8efe9;--line:#3a483e;--acc:#6fce98;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#141a16;--card:#1e2721;--fg:#e8efe9;--line:#3a483e;--acc:#6fce98;color-scheme:dark}
+*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.7 system-ui,sans-serif}
+main{max-width:34rem;margin:auto;padding:1rem}
+h1{font-size:1.4rem}h2{font-size:1.1rem;color:var(--acc);margin:0 0 .5rem}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1rem;margin-bottom:1rem}
+label{display:block;margin:.5rem 0}
+input,select{width:100%;font:inherit;padding:.5rem;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg)}
+.out{font-size:1.7rem;font-weight:700;text-align:center}
+fieldset{border:0;border-top:1px solid var(--line);padding:.6rem 0;margin:0}
+fieldset label{display:inline-block;margin-right:.8rem}fieldset input{width:auto}
+#res{padding:.8rem;border-radius:8px;text-align:center;font-weight:700;border:1px solid var(--line)}
+small{display:block}
+</style></head><body><main>
+<svg viewBox="0 0 320 110" width="100%" role="img" aria-label="ごはん、魚、野菜の食事のイラスト"><rect width="320" height="110" rx="14" fill="#dcefdc"/><path d="M30 58h70a35 32 0 0 1-70 0z" fill="#4a78b5"/><path d="M33 58q8-24 24-18q12-14 26 0q14-2 14 18z" fill="#fff"/><ellipse cx="165" cy="70" rx="48" ry="24" fill="#fff"/><ellipse cx="158" cy="67" rx="27" ry="11" fill="#e8915b"/><path d="M181 67l18-11v22z" fill="#e8915b"/><circle cx="144" cy="65" r="2" fill="#333"/><path d="M225 68h70a35 24 0 0 1-70 0z" fill="#b5654a"/><g fill="#3f8f4f"><circle cx="243" cy="59" r="13"/><circle cx="260" cy="52" r="15"/><circle cx="278" cy="61" r="12"/></g><circle cx="254" cy="65" r="7" fill="#d9483b"/><circle cx="273" cy="67" r="6" fill="#f0b429"/></svg>
+<h1>食生活セルフチェック＆カロリー計算</h1>
+<p><strong>カロリー計算（希望する人だけ）</strong></p>
+<section><h2>① 基礎代謝量（何もしなくても使うエネルギー）</h2>
+<label>性別<select id="s"><option value="">選んでください</option><option value="0.4235">男性</option><option value="0.9708">女性</option></select></label>
+<label>年齢（18歳以上）<input id="a" type="number" min="18" max="100" inputmode="numeric"></label>
+<label>身長（cm）<input id="h" type="number" min="100" max="230" inputmode="decimal"></label>
+<label>体重（kg）<input id="w" type="number" min="30" max="200" inputmode="decimal"></label>
+<div class="out" id="bmr" aria-live="polite">－ kcal</div></section>
+<section><h2>② 1日の消費カロリー</h2>
+<label>ふだんの活動<select id="p"><option value="1.2">低い：デスクワーク中心、運動は通勤や買い物くらい</option><option value="1.375">やや低い：「低い」の生活＋週1〜2回の軽い運動</option><option value="1.55" selected>標準：よく動く仕事、または週2〜3回の強い運動</option><option value="1.725">高い：週4〜5回の強い運動</option><option value="1.9">かなり高い：スポーツ選手・アスリート</option></select></label>
+<div class="out" id="tee" aria-live="polite">－ kcal</div>
+<small>計算は目安です。病気の治療中の人や妊娠中の人は、医師や管理栄養士に相談してください。</small></section>
+<section><h2>③ 食生活チェックリスト</h2><div id="qs"></div><div id="res" aria-live="polite">5つの質問に答えてください</div>
+<small>点数は、このツールだけの目安です。病気の診断ではありません。</small></section>
+<section><h2>④ アドバイスとわたしの目標</h2>
+<p id="tip" aria-live="polite">チェックリストに全部答えると、アドバイスが出ます。</p>
+<p>目標を1つ選んでください。</p>
+<label><input type="radio" name="goal" style="width:auto"> 朝ごはんに1品足す（朝食べない人は、何か1つ食べる）</label>
+<label><input type="radio" name="goal" style="width:auto"> 野菜を1皿ふやす</label>
+<label><input type="radio" name="goal" style="width:auto"> めんや汁物の汁を少し残す</label></section>
+<small>計算式：国立健康・栄養研究所の式（Ganpuleら）。活動レベル：パーソナルジムfisの計算ツールの5段階。</small>
+</main><script>
+const $=i=>document.getElementById(i);
+const Q=['朝ごはんを毎日食べていますか','ごはん・おかず・野菜がそろった食事を、1日2回以上食べていますか','野菜を1日に小鉢5皿くらい（約350g）食べていますか','めんの汁を残したり、漬物やハムを少なめにしたりしていますか','夜おそい時間の食事をひかえていますか'];
+$('qs').innerHTML=Q.map((q,i)=>`<fieldset><legend>${['🍳','🍱','🥦','🍜','🌙'][i]} ${i+1}. ${q}</legend>`+[['できている',20],['ときどき',10],['できていない',0]].map(([t,v])=>`<label><input type="radio" name="q${i}" value="${v}"> ${t}</label>`).join('')+'</fieldset>').join('');
+function calc(){
+const c=+$('s').value,ok=['a','h','w'].every(i=>$(i).value&&$(i).checkValidity());
+if(c&&ok){const b=(0.0481*$('w').value+0.0234*$('h').value-0.0138*$('a').value-c)*1000/4.186;
+$('bmr').textContent=Math.round(b).toLocaleString()+' kcal';$('tee').textContent=Math.round(b*$('p').value).toLocaleString()+' kcal';}
+else $('bmr').textContent=$('tee').textContent='－ kcal';
+const v=[...document.querySelectorAll('#qs input:checked')].map(e=>+e.value);
+if(v.length<5)return;
+const n=v.reduce((x,y)=>x+y),[bg,m]=n>=80?['#c6efce','緑：良好　このまま続けましょう']:n>=50?['#ffeb9c','黄：あと少し　まず1つ変えてみましょう']:['#ffc7ce','赤：ここから一歩　小さな一歩を始めましょう'];
+const low=Math.min(...v),T=['朝に何か1つ食べることから始めましょう','おかずや野菜を1品足してみましょう','野菜を1皿ふやしてみましょう','めんの汁を少し残してみましょう','夕食の時間を少し早くしてみましょう'];
+$('tip').textContent=low===20?'よい習慣が続いています。これからも続けましょう。':'おすすめの一歩：'+T[v.indexOf(low)];
+$('res').style.cssText=`background:${bg};color:#1f2a22`;$('res').textContent=`${n}点　${m}`;}
+document.addEventListener('input',calc);
+</script></body></html>
